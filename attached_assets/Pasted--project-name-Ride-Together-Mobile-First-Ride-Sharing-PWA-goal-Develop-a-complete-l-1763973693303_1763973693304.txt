@@ -1,0 +1,121 @@
+{
+  "project_name": "Ride-Together: Mobile-First Ride-Sharing PWA",
+  "goal": "Develop a complete, low-weight, commission-based PWA for ride-sharing (carpooling) with enhanced security and zero-scroll UI for core actions, targeting the Indian market.",
+  "tech_stack_requirements": {
+    "frontend": "React/PWA (for Low Weight, M8.1). Must be fully responsive and optimized for mobile touch inputs.",
+    "backend": "Firebase (Authentication, Firestore, Storage, M8.2).",
+    "map_and_routing": "Google Maps/Direction API (or equivalent) for real-time map drawing and geocoding.",
+    "other_tools": "Capacitor/PWA Builder compatibility (M8.4)."
+  },
+  "guiding_principles": {
+    "P1_low_weight": "PWA must be extremely light and fast.",
+    "P2_no_ads": "Business model is 100% commission (M5), no advertisements.",
+    "P3_trust_security": "Implement M2.2, M2.3, M4, M6 for maximum user trust.",
+    "P4_easy_language": "UI must use simple English and support regional languages (M1.1).",
+    "P5_guidelines": "All input fields must have helpful placeholders and formatting guidance (e.g., 'UP32 AB 1234')."
+  },
+  "ui_ux_core_mandates": {
+    "UI_1_navigation": "Implement a 4-tab Bottom Navigation Bar: Home, My Rides, Inbox, Profile.",
+    "UI_2_low_scroll": "Minimize vertical scrolling on all input/selection pages. Use compact UI components.",
+    "UI_3_location_picker": "For Source/Destination, use a **Bottom Sheet** with: Current Location button, Recent Searches, and Google Places Auto-suggest. ",
+    "UI_4_datetime_picker": "For Date/Time, use a **Single Bottom Sheet** combining a Calendar View (Date) and a simple Selector/Slider (Time).",
+    "UI_5_feedback_toast": "Use a non-intrusive 'Toothpick Toast' (top-down slide) for all success/error feedback (A2)."
+  },
+  "modules_and_features": [
+    {
+      "m_id": "M1",
+      "title": "User Onboarding and Profile",
+      "instructions": [
+        "Implement M1.1 (Language Selector: English default + Indian languages grid/dropdown).",
+        "Implement M1.2 (3-Slide Welcome screen with key benefits).",
+        "M1.3: Mobile Number & OTP based sign-up (Firebase Auth). Implement **OTP Auto-Read (Web OTP API)** and a **30-sec Resend Timer** (A1).",
+        "M1.4: Profile setup (Name, Photo, Email Optional). Implement **Password Visibility Toggle** (A3).",
+        "M1.4: Implement **Liveness Check** for Profile Photo upload (Ensure clear human face, no cartoons/animals).",
+        "M1.5: Legal Warning: Display T&C checkbox as 'I agree to the Terms, including the Fraudulent Document Warning'. Store acceptance timestamp and IP (Audit Trail)."
+      ]
+    },
+    {
+      "m_id": "M2",
+      "title": "Driver Workflow (Offer Ride)",
+      "instructions": [
+        "M2.2: Document Upload ('My Vehicles'). Implement **Smart Upload Feedback** (compression, 'Clear image needed' guidance). Implement **Auto-Spacing and UPPERCASE formatting** for RC/PUC number inputs (B1).",
+        "M2.3: Show **Legal Warning** clearly on the document upload screen.",
+        "M2.4: Ride Publishing uses a single screen with two tabs: **'Route' (Form 1)** and **'Details' (Form 2)** (B2).",
+        "M2.5 (Route): Source, Destination, Stops, Date, Time using **Bottom Sheet Selectors** (UI.3, UI.4).",
+        "**CRITICAL MAP DRAWING:** Upon completion of Source/Destination, **instantly draw the optimized route polyline on an embedded map** (New Requirement).",
+        "M2.6 (Details): Compact selector for Vehicle, Seats, Price, Instant/Manual Booking (B3: Flash Icon for Instant). Implement **Dynamic Price Guidance** (Recommended Price Range) based on route length/time.",
+        "M2.7: 'Ride Again' feature with an 'Are you sure?' popup showing the ride's **previous Occupancy Rate** for context."
+      ]
+    },
+    {
+      "m_id": "M3",
+      "title": "Passenger Workflow (Find Ride)",
+      "instructions": [
+        "M3.1: Home Screen Search (From, To, Date) uses **Bottom Sheet Selectors** (UI.3, UI.4).",
+        "M3.2: Search Results must be a card view. Implement top-level filters: **'Price (Low to High)', 'Time (Soonest)', 'Instant Book Only'** (C2). Use **Skeleton Loading** during fetching (C1).",
+        "M3.3: Ride Details Page displays a map with the **Driver's Published Route Polyline** (M2.5 drawing). Enable **Pinch-to-Zoom** on the map (C3).",
+        "M3.3: Display a prominent **'Documents Verified by Admin'** green badge next to the driver's name (M7 linked).",
+        "M3.4: Display **(New / Experienced / Pro)** tags AND **Top 3 Positive Rating Tags** (e.g., 'Clean Car', 'On Time') (C3)."
+      ]
+    },
+    {
+      "m_id": "M4",
+      "title": "Core Ride and Safety",
+      "instructions": [
+        "M4.1 (Start Ride): Implement **Driver Live Selfie Check**. Display a **Face Outline Overlay** on the camera view for guidance (D1).",
+        "M4.1 Plan B: If selfie fails, allow alternative verification via **Manual PIN Code** (shared with passenger).",
+        "M4.2: Live Map Tracking for both users. Display a **static 'ETA: X mins' widget** above the map (D2).",
+        "M4.2: Implement **Pre-Ride Confirmation** (5 mins before start time: 'Confirm you are ready?' popup).",
+        "M4.3 (Safety Tools): Implement **'Share Ride Status'** and **[SOS]** button. The SOS button must require **Triple Tap or Press and Hold (3s)** to prevent accidental activation. Trigger **Mobile Vibration** on successful SOS activation (D3).",
+        "M4.4 (End Ride): Implement **Geo-fencing Warning** if ride is ended >100m from destination ('Are you sure?')."
+      ]
+    },
+    {
+      "m_id": "M5",
+      "title": "Payments and Commission",
+      "instructions": [
+        "M5.1: Support Cash and Digital (UPI/Card) payment methods.",
+        "M5.2: Promote Digital Payment by showing **'Pending Cashback'** immediately in the Passenger Wallet after payment (E1).",
+        "M5.3 (Driver Commission): Implement the **Commission Due Ledger**. Driver Wallet must show **'Earning Balance' (Green)** and **'Commission Due' (Red)**, never showing a negative balance. Send **in-app notification** when Commission Due is added (E3).",
+        "M5.4: Implement separate **Driver Wallet** (Earnings, Withdrawal) and **Passenger Wallet** (Refunds, Cashback).",
+        "M5.5: Generate **In-app Viewable Receipt** for every ride (Cash/Digital). Allow **PDF Download** with a progress bar and completion toast (E2)."
+      ]
+    },
+    {
+      "m_id": "M6",
+      "title": "Rating and Review",
+      "instructions": [
+        "M6.2: Implement **Double-Blind Rating System** (Ratings publish only when both rate or 24 hours pass).",
+        "M6.3 (Passenger Screen): 5-Star, **Pre-defined Tags** ('Clean Car', 'Safe Drive', etc.), Public Review field.",
+        "M6.4 (Driver Screen): 5-Star, Private Comment field.",
+        "M6.3/M6.4: Ensure ratings generate the **Top 3 Positive Rating Tags** used in M3.4."
+      ]
+    },
+    {
+      "m_id": "M7",
+      "title": "Admin Panel",
+      "instructions": [
+        "M7.1 (Phase 1): Create a simple web panel for manual document (M2.2) **Verification/Rejection** by the admin.",
+        "M7.3: Admin features for **SOS Alert Monitoring**, Commission Tracking (M5.3 Ledger), and User Banning."
+      ]
+    },
+    {
+      "m_id": "M8",
+      "title": "Tech Stack and Setup",
+      "instructions": [
+        "M8.1: PWA (React) implementation.",
+        "M8.5: Implement 'Refer and Earn' (Wallet Cashback). Sharing must generate an **Auto-Generated Image Card** (Logo, Referral Code) for sharing on WhatsApp (E4).",
+        "M8.5: Implement **Offline Mode UI** (Show 'You are offline' banner; cache M3.2 results; disable actions requiring connection)."
+      ]
+    },
+    {
+      "m_id": "M9",
+      "title": "App Settings",
+      "instructions": [
+        "M9.1: Change Language setting.",
+        "M9.2: Password change, Profile edit.",
+        "M9.3: Notifications management."
+      ]
+    }
+  ]
+}
