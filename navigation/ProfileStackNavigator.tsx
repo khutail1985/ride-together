@@ -2,13 +2,16 @@ import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import ProfileScreen from "@/screens/ProfileScreen";
-import CrashScreen from "@/screens/CrashScreen";
+import WalletScreen from "@/screens/WalletScreen";
+import MyVehiclesScreen from "@/screens/MyVehiclesScreen";
 import { useTheme } from "@/hooks/useTheme";
 import { getCommonScreenOptions } from "@/navigation/screenOptions";
 
 export type ProfileStackParamList = {
   Profile: undefined;
-  Crash: undefined;
+  Wallet: undefined;
+  MyVehicles: undefined;
+  AddVehicle: undefined;
 };
 
 const Stack = createNativeStackNavigator<ProfileStackParamList>();
@@ -26,10 +29,17 @@ export default function ProfileStackNavigator() {
         }}
       />
       <Stack.Screen
-        name="Crash"
-        component={CrashScreen}
+        name="Wallet"
+        component={WalletScreen}
         options={{
-          title: "Crash Test",
+          title: "Wallet",
+        }}
+      />
+      <Stack.Screen
+        name="MyVehicles"
+        component={MyVehiclesScreen}
+        options={{
+          title: "My Vehicles",
         }}
       />
     </Stack.Navigator>

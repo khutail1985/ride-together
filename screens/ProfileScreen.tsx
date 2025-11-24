@@ -1,194 +1,216 @@
-import { useState } from "react";
-import { StyleSheet, View, TextInput } from "react-native";
-import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import React from 'react';
+import { View, StyleSheet, Pressable, Switch } from 'react-native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { ThemedText } from '@/components/ThemedText';
+import { ScreenScrollView } from '@/components/ScreenScrollView';
+import { useTheme } from '@/hooks/useTheme';
+import { useAuth } from '@/contexts/AuthContext';
+import { Spacing, BorderRadius } from '@/constants/theme';
+import { Feather } from '@expo/vector-icons';
 
-import { ScreenKeyboardAwareScrollView } from "@/components/ScreenKeyboardAwareScrollView";
-import { ThemedText } from "@/components/ThemedText";
-import { Button } from "@/components/Button";
-import { useTheme } from "@/hooks/useTheme";
-import { Spacing, BorderRadius, Typography } from "@/constants/theme";
-import Spacer from "@/components/Spacer";
-import type { ProfileStackParamList } from "@/navigation/ProfileStackNavigator";
+type Props = NativeStackScreenProps<any, 'Profile'>;
 
-type ProfileScreenProps = {
-  navigation: NativeStackNavigationProp<ProfileStackParamList, "Profile">;
-};
+export default function ProfileScreen({ navigation }: Props) {
+  const { theme } = useTheme();
+  const { user, signOut, updateRole } = useAuth();
 
-export default function ProfileScreen({ navigation }: ProfileScreenProps) {
-  const { theme, isDark } = useTheme();
-
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-
-  const handleSubmit = () => {
-    console.log("Form submitted:", { name, email, password });
+  const handleLogout = async () => {
+    await signOut();
   };
 
-  const inputStyle = [
-    styles.input,
-    {
-      backgroundColor: theme.backgroundDefault,
-      color: theme.text,
-    },
-  ];
+  const handleToggleRole = async () => {
+    const newRole = user?.role === 'driver' ? 'rider' : 'driver';
+    await updateRole(newRole);
+  };
 
   return (
-    <ScreenKeyboardAwareScrollView>
-      <View style={styles.section}>
-        <ThemedText type="h1">Heading 1</ThemedText>
-        <ThemedText type="small" style={styles.meta}>
-          32px • Bold
-        </ThemedText>
+    <ScreenScrollView>
+      <View style={styles.container}>
+        <View style={styles.header}>
+          <View style={[styles.avatar, { backgroundColor: theme.backgroundDefault }]}>
+            <Feather name="user" size={48} color={theme.textSecondary} />
+          </View>
+          <ThemedText type="h3" style={styles.name}>
+            {user?.name || 'User'}
+          </ThemedText>
+          <ThemedText type="body" style={[styles.phone, { color: theme.textSecondary }]}>
+            +91 {user?.phone || '9876543210'}
+          </ThemedText>
+        </View>
+
+        <View style={[styles.roleCard, { backgroundColor: theme.cardBackground, borderColor: theme.border }]}>
+          <View style={styles.roleContent}>
+            <View>
+              <ThemedText type="body" style={styles.roleLabel}>
+                I'm using the app as
+              </ThemedText>
+              <ThemedText type="h4" style={{ color: theme.primary }}>
+                {user?.role === 'driver' ? 'Driver' : 'Rider'}
+              </ThemedText>
+            </View>
+            <Switch
+              value={user?.role === 'driver'}
+              onValueChange={handleToggleRole}
+              trackColor={{ false: theme.border, true: theme.primary }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
+        </View>
+
+        {user?.role === 'driver' && (
+          <Pressable
+            style={[styles.menuItem, { backgroundColor: theme.cardBackground, borderColor: theme.border }]}
+            onPress={() => navigation.navigate('MyVehicles')}
+          >
+            <Feather name="truck" size={20} color={theme.text} />
+            <ThemedText type="body" style={styles.menuText}>
+              My Vehicles
+            </ThemedText>
+            <Feather name="chevron-right" size={20} color={theme.textSecondary} />
+          </Pressable>
+        )}
+
+        <Pressable
+          style={[styles.menuItem, { backgroundColor: theme.cardBackground, borderColor: theme.border }]}
+          onPress={() => navigation.navigate('Wallet')}
+        >
+          <Feather name="credit-card" size={20} color={theme.text} />
+          <ThemedText type="body" style={styles.menuText}>
+            Wallet
+          </ThemedText>
+          <Feather name="chevron-right" size={20} color={theme.textSecondary} />
+        </Pressable>
+
+        <Pressable
+          style={[styles.menuItem, { backgroundColor: theme.cardBackground, borderColor: theme.border }]}
+        >
+          <Feather name="gift" size={20} color={theme.text} />
+          <ThemedText type="body" style={styles.menuText}>
+            Refer & Earn
+          </ThemedText>
+          <Feather name="chevron-right" size={20} color={theme.textSecondary} />
+        </Pressable>
+
+        <View style={styles.section}>
+          <ThemedText type="small" style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+            SETTINGS
+          </ThemedText>
+          <Pressable style={[styles.menuItem, { backgroundColor: theme.cardBackground, borderColor: theme.border }]}>
+            <Feather name="globe" size={20} color={theme.text} />
+            <ThemedText type="body" style={styles.menuText}>
+              Language
+            </ThemedText>
+            <Feather name="chevron-right" size={20} color={theme.textSecondary} />
+          </Pressable>
+          <Pressable style={[styles.menuItem, { backgroundColor: theme.cardBackground, borderColor: theme.border }]}>
+            <Feather name="bell" size={20} color={theme.text} />
+            <ThemedText type="body" style={styles.menuText}>
+              Notifications
+            </ThemedText>
+            <Feather name="chevron-right" size={20} color={theme.textSecondary} />
+          </Pressable>
+        </View>
+
+        <View style={styles.section}>
+          <ThemedText type="small" style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+            LEGAL
+          </ThemedText>
+          <Pressable style={[styles.menuItem, { backgroundColor: theme.cardBackground, borderColor: theme.border }]}>
+            <Feather name="file-text" size={20} color={theme.text} />
+            <ThemedText type="body" style={styles.menuText}>
+              Terms & Conditions
+            </ThemedText>
+            <Feather name="chevron-right" size={20} color={theme.textSecondary} />
+          </Pressable>
+          <Pressable style={[styles.menuItem, { backgroundColor: theme.cardBackground, borderColor: theme.border }]}>
+            <Feather name="shield" size={20} color={theme.text} />
+            <ThemedText type="body" style={styles.menuText}>
+              Privacy Policy
+            </ThemedText>
+            <Feather name="chevron-right" size={20} color={theme.textSecondary} />
+          </Pressable>
+        </View>
+
+        <Pressable
+          style={[styles.logoutButton, { backgroundColor: theme.error }]}
+          onPress={handleLogout}
+        >
+          <Feather name="log-out" size={20} color="#FFFFFF" />
+          <ThemedText type="body" style={styles.logoutText}>
+            Logout
+          </ThemedText>
+        </Pressable>
       </View>
-
-      <View style={styles.section}>
-        <ThemedText type="h2">Heading 2</ThemedText>
-        <ThemedText type="small" style={styles.meta}>
-          28px • Bold
-        </ThemedText>
-      </View>
-
-      <View style={styles.section}>
-        <ThemedText type="h3">Heading 3</ThemedText>
-        <ThemedText type="small" style={styles.meta}>
-          24px • Semi-Bold
-        </ThemedText>
-      </View>
-
-      <View style={styles.section}>
-        <ThemedText type="h4">Heading 4</ThemedText>
-        <ThemedText type="small" style={styles.meta}>
-          20px • Semi-Bold
-        </ThemedText>
-      </View>
-
-      <View style={styles.section}>
-        <ThemedText type="body">
-          Body text - This is the default text style for paragraphs and general
-          content.
-        </ThemedText>
-        <ThemedText type="small" style={styles.meta}>
-          16px • Regular
-        </ThemedText>
-      </View>
-
-      <View style={styles.section}>
-        <ThemedText type="small">
-          Small text - Used for captions, labels, and secondary information.
-        </ThemedText>
-        <ThemedText type="small" style={styles.meta}>
-          14px • Regular
-        </ThemedText>
-      </View>
-
-      <View style={styles.section}>
-        <ThemedText type="link">Link text - Interactive elements</ThemedText>
-        <ThemedText type="small" style={styles.meta}>
-          16px • Regular • Colored
-        </ThemedText>
-      </View>
-
-      <Spacer height={Spacing["4xl"]} />
-
-      <View style={styles.fieldContainer}>
-        <ThemedText type="small" style={styles.label}>
-          Name
-        </ThemedText>
-        <TextInput
-          style={inputStyle}
-          value={name}
-          onChangeText={setName}
-          placeholder="Enter your name"
-          placeholderTextColor={isDark ? "#9BA1A6" : "#687076"}
-          autoCapitalize="words"
-          returnKeyType="next"
-        />
-      </View>
-
-      <Spacer height={Spacing.lg} />
-
-      <View style={styles.fieldContainer}>
-        <ThemedText type="small" style={styles.label}>
-          Email
-        </ThemedText>
-        <TextInput
-          style={inputStyle}
-          value={email}
-          onChangeText={setEmail}
-          placeholder="your.email@example.com"
-          placeholderTextColor={isDark ? "#9BA1A6" : "#687076"}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          returnKeyType="next"
-        />
-      </View>
-
-      <Spacer height={Spacing.lg} />
-
-      <View style={styles.fieldContainer}>
-        <ThemedText type="small" style={styles.label}>
-          Password
-        </ThemedText>
-        <TextInput
-          style={inputStyle}
-          value={password}
-          onChangeText={setPassword}
-          placeholder="Enter a password"
-          placeholderTextColor={isDark ? "#9BA1A6" : "#687076"}
-          secureTextEntry
-          autoCapitalize="none"
-          returnKeyType="next"
-        />
-      </View>
-
-      <Spacer height={Spacing.lg} />
-
-      <Button onPress={handleSubmit}>Submit Form</Button>
-
-      <Spacer height={Spacing["2xl"]} />
-
-      <ThemedText type="h3" style={styles.sectionTitle}>
-        Testing
-      </ThemedText>
-      <Spacer height={Spacing.md} />
-      <Button
-        onPress={() => navigation.navigate("Crash")}
-        style={styles.crashButton}
-      >
-        Crash App
-      </Button>
-    </ScreenKeyboardAwareScrollView>
+    </ScreenScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    padding: Spacing.xl,
+  },
+  header: {
+    alignItems: 'center',
+    marginBottom: Spacing['3xl'],
+  },
+  avatar: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Spacing.lg,
+  },
+  name: {
+    marginBottom: Spacing.xs,
+  },
+  phone: {
+    marginBottom: Spacing.md,
+  },
+  roleCard: {
+    borderRadius: BorderRadius.sm,
+    padding: Spacing.lg,
+    borderWidth: 1,
+    marginBottom: Spacing.xl,
+  },
+  roleContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  roleLabel: {
+    marginBottom: Spacing.xs,
+  },
   section: {
-    marginBottom: Spacing["3xl"],
-  },
-  meta: {
-    opacity: 0.5,
-    marginTop: Spacing.sm,
-  },
-  fieldContainer: {
-    width: "100%",
-  },
-  label: {
-    marginBottom: Spacing.sm,
-    fontWeight: "600",
-    opacity: 0.8,
-  },
-  input: {
-    height: Spacing.inputHeight,
-    borderWidth: 0,
-    borderRadius: BorderRadius.md,
-    paddingHorizontal: Spacing.lg,
-    fontSize: Typography.body.fontSize,
-  },
-  sectionTitle: {
     marginTop: Spacing.xl,
   },
-  crashButton: {
-    backgroundColor: "#FF3B30",
+  sectionTitle: {
+    marginBottom: Spacing.md,
+    fontWeight: '600',
+  },
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.sm,
+    borderWidth: 1,
+    marginBottom: Spacing.md,
+  },
+  menuText: {
+    flex: 1,
+    marginLeft: Spacing.md,
+  },
+  logoutButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.full,
+    marginTop: Spacing['3xl'],
+  },
+  logoutText: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+    marginLeft: Spacing.sm,
   },
 });

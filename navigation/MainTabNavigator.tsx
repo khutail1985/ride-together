@@ -5,10 +5,14 @@ import { BlurView } from "expo-blur";
 import { Platform, StyleSheet } from "react-native";
 import HomeStackNavigator from "@/navigation/HomeStackNavigator";
 import ProfileStackNavigator from "@/navigation/ProfileStackNavigator";
+import MyRidesScreen from "@/screens/MyRidesScreen";
+import InboxScreen from "@/screens/InboxScreen";
 import { useTheme } from "@/hooks/useTheme";
 
 export type MainTabParamList = {
   HomeTab: undefined;
+  MyRides: undefined;
+  Inbox: undefined;
   ProfileTab: undefined;
 };
 
@@ -50,6 +54,30 @@ export default function MainTabNavigator() {
           title: "Home",
           tabBarIcon: ({ color, size }) => (
             <Feather name="home" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="MyRides"
+        component={MyRidesScreen}
+        options={{
+          title: "My Rides",
+          headerShown: true,
+          headerTitle: "My Rides",
+          tabBarIcon: ({ color, size }) => (
+            <Feather name="map" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Inbox"
+        component={InboxScreen}
+        options={{
+          title: "Inbox",
+          headerShown: true,
+          headerTitle: "Inbox",
+          tabBarIcon: ({ color, size }) => (
+            <Feather name="inbox" size={size} color={color} />
           ),
         }}
       />
